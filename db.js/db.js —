@@ -1,0 +1,41 @@
+// ======================================
+// WORLD-DOMINION REMASTERED
+// DATABASE CONNECTION
+// ======================================
+
+const { Pool } = require("pg");
+
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: process.env.DATABASE_URL
+        ? { rejectUnauthorized: false }
+        : false
+});
+
+pool.on("connect", () => {
+    console.log("[DATABASE] Connected");
+});
+
+pool.on("error", (error) => {
+    console.error("[DATABASE] Error:", error.message);
+});
+
+async function initDatabase() {
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS users (
+            id BIGSERIAL PRIMARY KEY,
+            username VARCHAR(30) UNIQUE NOT NULL,
+            email VARCHAR(255) UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            sus BIGINT NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+    `);
+
+    console.log("[DATABASE] Tables initialized");
+}
+
+module.exports = {
+    pool,
+    initDatabase
+};
